@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 80" shape-rendering="crispEdges">
+<defs>
+<pattern id="cloth" width="16" height="16" patternUnits="userSpaceOnUse"><path fill="#ffe5bb" d="M0 0h16v16H0z"/><path stroke="#d4533b" opacity=".42" stroke-width="8" d="M4 0v16M0 4h16"/></pattern>
+<g id="cookie"><circle r="17" fill="#853e2a"/><circle cy="-2" r="16" fill="#e79849"/><circle cy="-4" r="14" fill="#ffbe67"/><path fill="#693025" d="M-10-9h5v5h-5zm12-5h4v4H2zm3 10h6v5H5zM-5 4h5v5h-5zM-2-4h3v3h-3z"/></g>
+</defs>
+<path fill="url(#cloth)" d="M0 0h160v80H0z"/>
+<circle cx="82" cy="43" r="36" fill="#a74b31"/><circle cx="80" cy="39" r="36" fill="#fffae2"/><circle cx="80" cy="39" r="29" fill="#ebd6b6"/>
+<use href="#cookie" x="68" y="34"/><use href="#cookie" x="92" y="33"/><use href="#cookie" x="81" y="52"/>
+</svg>

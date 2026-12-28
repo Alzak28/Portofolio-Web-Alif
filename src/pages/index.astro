@@ -1,0 +1,141 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FeaturedGame from '../components/FeaturedGame.astro';
+import ProjectEntry from '../components/ProjectEntry.astro';
+import CopyEmailButton from '../components/CopyEmailButton.astro';
+import { site, isTodo } from '../data/site';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const featured = projects.find(p => p.id === 'six-left')!;
+const nameBreak = site.name.lastIndexOf(' ');
+---
+<BaseLayout>
+  <div class="page-shell">
+    <section class="intro" aria-labelledby="name">
+      <h1 id="name" class="display hero-name">
+        <span>{site.name.slice(0,nameBreak)}</span>
+        <span>{site.name.slice(nameBreak+1)}<i aria-hidden="true"></i></span>
+      </h1>
+      <a class="all-projects" href="#work">All projects <span class="arrow" aria-hidden="true">↓</span></a>
+    </section>
+    <FeaturedGame game={featured}/>
+    <section id="work" aria-labelledby="work-title">
+      <div class="toolbar">
+        <h2 class="section-heading" id="work-title">Work <sup class="mono" aria-live="polite">({projects.length})</sup></h2>
+        <div class="filter" role="group" aria-label="Filter projects" hidden>
+          {['All','Games','Web'].map(type=><button data-filter={type} aria-pressed={type==='All'}>{type}</button>)}
+        </div>
+      </div>
+      <div class="projects">{projects.map(project=><ProjectEntry project={project} />)}</div>
+    </section>
+    <section class="grid" id="about" aria-labelledby="about-title">
+      <div class="about-title">
+        <h2 class="section-heading" id="about-title">About</h2>
+        <p class="eyebrow">Based in Indonesia</p>
+      </div>
+      <div class="bio">
+        {site.about.paragraphs.map(text=><p>{text}</p>)}
+        <table>
+          <caption class="eyebrow">Experience</caption>
+          <tbody>{site.experience.map(job=><tr><th scope="row" class="mono">{job.period}</th><td>{job.title}</td><td>{job.organization}</td></tr>)}</tbody>
+        </table>
+        <dl>
+          {site.skills.map(group=><div><dt>{group.area}</dt><dd class="mono">{group.items.filter(item=>!isTodo(item)).join(', ')}</dd></div>)}
+        </dl>
+      </div>
+    </section>
+  </div>
+  <section class="dark" id="contact" aria-labelledby="contact-title">
+    <div class="page-shell">
+      <h2 class="eyebrow" id="contact-title">Get in touch</h2>
+      <CopyEmailButton email={site.links.email}/>
+      <div class="social">
+        <a class="link-draw" href={site.links.github}>GitHub ↗</a>
+        <a class="link-draw" href={site.links.linkedin}>LinkedIn ↗</a>
+        {!isTodo(site.links.cv) && <a class="link-draw" href={site.links.cv}>Download CV ↓</a>}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<script>
+  const controls = document.querySelector<HTMLElement>('.filter')!;
+  const buttons = controls.querySelectorAll('button');
+  const projects = document.querySelectorAll<HTMLElement>('[data-type]');
+  const count = document.querySelector('#work-title sup')!;
+  controls.hidden = false;
+  buttons.forEach(button => button.addEventListener('click', () => {
+    buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    const type = button.dataset.filter;
+    let visible = 0;
+    projects.forEach(project => {
+      project.hidden = type !== 'All' && type !== project.dataset.type;
+      if (!project.hidden) visible++;
+    });
+    count.textContent = '(' + visible + ')';
+  }));
+</script>
+<style>
+  .intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 32px 16px;
+    container-type: inline-size;
+  }
+  .hero-name {
+    display: flex;
+    gap: .22em;
+    white-space: nowrap;
+    font-stretch: 87%;
+    font-size: calc((100cqw - 9rem) / 12.6);
+  }
+  .hero-name i { display: inline-block; background: var(--signal); width: .155em; height: .155em; margin-left: .05em; }
+  .all-projects { white-space: nowrap; font-weight: 600; font-size: 1rem; }
+  .all-projects .arrow { margin-left: 8px; }
+  .toolbar, .filter:not([hidden]), .social { display: flex; align-items: center; gap: 24px; }
+  .toolbar { justify-content: space-between; }
+  #work { padding-block: var(--section); }
+  .toolbar { margin-bottom: 24px; }
+  .toolbar h2 { display: flex; align-items: flex-start; gap: 8px; }
+  sup { font-size: 1rem; letter-spacing: 0; }
+  .filter button { font-weight: 600; font-size: var(--text-sm); border-bottom: 2px solid transparent; padding: 8px 0; }
+  .filter button[aria-pressed=true] { border-color: currentColor; color: var(--accent); }
+  .projects { border-bottom: 1px solid var(--text); }
+  #about { padding-bottom: var(--section); }
+  .about-title { grid-column: span 4; }
+  .about-title p { margin-top: 16px; }
+  .bio { grid-column: 6/-1; }
+  table, dl { margin-top: 40px; font-size: var(--text-sm); }
+  table { width: 100%; border-collapse: collapse; }
+  caption { text-align: left; margin-bottom: 8px; }
+  th, td { padding: 16px 8px 16px 0; text-align: left; border-block: 1px solid var(--text); }
+  th { width: 24%; }
+  dl div { display: grid; grid-template-columns: 24% 1fr; align-items: baseline; padding-block: 8px; }
+  dt { font-weight: 600; }
+  #contact { padding-block: var(--section); }
+  #contact h2 { color: var(--signal); margin-bottom: 16px; }
+  .social { margin-top: 40px; }
+  @media (min-width: 56rem) and (min-aspect-ratio: 5/3) {
+    .intro { padding-top: 24px; }
+  }
+  @media(max-width: 48rem) {
+    .intro { padding-block: 24px 16px; }
+    .hero-name { display: block; font-size: 12cqw; font-stretch: 104%; }
+    .hero-name span { display: block; }
+    .hero-name span:first-child { font-stretch: 80%; }
+    .all-projects { display: none; }
+    .about-title, .bio { grid-column: 1/-1; }
+    .toolbar { gap: 8px; }
+    .filter:not([hidden]) { gap: 16px; }
+    .toolbar sup { font-size: .8125rem; }
+    dl div { grid-template-columns: 30% 1fr; }
+    th { width: auto; }
+    th, td { vertical-align: top; }
+  }
+  @media (max-width: 30rem) and (max-height: 45rem) {
+    .intro { padding-block: 16px 8px; }
+  }
+</style>
+
+

@@ -1,0 +1,21 @@
+---
+import {site} from '../data/site';
+---
+<footer class="dark">
+  <div class="page-shell"><span>© {new Date().getFullYear()} {site.name}</span>
+  <a href="#" class="link-draw">Back to top ↑</a></div>
+</footer>
+<style>
+  .page-shell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--muted);
+    gap: 12px;
+    font-size: .875rem;
+    flex-wrap: wrap;
+    padding-block: 24px;
+  }
+  a { padding-block: 6px; }
+</style>
+

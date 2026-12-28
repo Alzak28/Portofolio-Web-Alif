@@ -1,0 +1,144 @@
+---
+import PixelLandscape from './PixelLandscape.astro';
+---
+<div class="device" aria-hidden="true">
+  <svg class="guides" viewBox="0 0 560 500" fill="none">
+    <defs>
+      <pattern id="plot" width="18" height="18" patternUnits="userSpaceOnUse">
+        <circle cx="1" cy="1" r=".95" fill="currentColor"/>
+      </pattern>
+      <path id="spark" d="M-2-11h4v6h3v3h6v4H5v3H2v6h-4V5h-3V2h-6v-4h6v-3h3z"/>
+    </defs>
+    <rect width="560" height="500" fill="url(#plot)" class="dots"/>
+    <g stroke="currentColor" stroke-width=".85">
+      <circle cx="280" cy="250" r="208"/>
+      <circle cx="280" cy="250" r="229" stroke-dasharray="2 8"/>
+      <path d="M47 250h18m430 0h18M280 17v18m0 430v18"/>
+      {Array.from({length: 60}, (_,i) =>
+        <path transform={`rotate(${i*6} 280 250)`} d={i%5 ? "M280 42v5" : "M280 42v11"}/>
+      )}
+    </g>
+    <g fill="var(--accent)">
+      <use href="#spark" transform="translate(87 135) scale(1.12)"/>
+      <use href="#spark" transform="translate(478 361) scale(.9)"/>
+      <path d="M79 393h7v7h-7zM471 93h7v7h-7z"/>
+    </g>
+    <g fill="var(--text)">
+      <use href="#spark" transform="translate(113 109) scale(.45)"/>
+      <use href="#spark" transform="translate(456 390) scale(.48)"/>
+    </g>
+  </svg>
+</div>
+<button class="console" type="button" aria-label="Change landscape colors on the handheld console" title="Change landscape colors" data-scene="night">
+  <svg viewBox="-10 -10 328 412" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="shell" x1="0" y1="0" x2=".8" y2="1">
+        <stop stop-color="#51565d"/><stop offset=".36" stop-color="#303338"/><stop offset="1" stop-color="#202226"/>
+      </linearGradient>
+      <linearGradient id="rim" x1="0" y1="0" x2=".65" y2="1">
+        <stop stop-color="#ced2d6"/><stop offset=".22" stop-color="#656a71"/><stop offset=".46" stop-color="#34373c"/><stop offset=".82" stop-color="#55595e"/><stop offset="1" stop-color="#17191d"/>
+      </linearGradient>
+      <linearGradient id="edge" x1="0" y1="1" x2="1" y2="0">
+        <stop stop-color="#303337"/><stop offset=".07" stop-color="#0c0d10"/><stop offset=".4" stop-color="#17191c"/><stop offset=".5" stop-color="#3e4245"/><stop offset=".55" stop-color="#17191d"/><stop offset=".95" stop-color="#34383d"/><stop offset="1" stop-color="#666a71"/>
+      </linearGradient>
+      <linearGradient id="key" x2=".6" y2="1">
+        <stop stop-color="#36393e"/><stop offset="1" stop-color="#111214"/>
+      </linearGradient>
+      <linearGradient id="lime" x2=".45" y2="1">
+        <stop stop-color="#adceff"/><stop offset=".48" stop-color="#3264ff"/><stop offset="1" stop-color="#1235dc"/>
+      </linearGradient>
+      <pattern id="scanlines" width="4" height="3" patternUnits="userSpaceOnUse">
+        <path fill="#0d0f0c" opacity=".14" d="M0 0h4v1H0z"/>
+      </pattern>
+      <path id="case" d="M24 0H268Q292 0 292 24V319Q292 378 233 378H24Q0 378 0 354V24Q0 0 24 0Z"/>
+      <path id="pad" d="M-11-39H11Q14-39 14-36V-14H36Q39-14 39-11V11Q39 14 36 14H14V36Q14 39 11 39H-11Q-14 39-14 36V14H-36Q-39 14-39 11V-11Q-39-14-36-14H-14V-36Q-14-39-11-39Z"/>
+      <g id="keycap">
+        <circle cx="2" cy="4" r="22" fill="#090a09" stroke="#505256"/>
+        <circle cx="1" cy="3" r="19" fill="#547314"/>
+        <circle r="18.5" fill="url(#lime)" stroke="#caff70"/>
+      </g>
+      <g id="slot">
+        <rect width="33" height="9" y="2" fill="#55585f" rx="4"/>
+        <rect width="33" height="9" y="1" fill="#0a0a0c" rx="4"/>
+        <rect width="31" height="7" fill="url(#key)" stroke="#474a51" rx="3.5"/>
+      </g>
+    </defs>
+    <rect x="300" y="101" width="9" height="43" rx="4" fill="#111216" stroke="#55595d"/>
+    <rect x="29" y="-3" width="36" height="6" rx="3" fill="#335dff"/>
+    <use href="#case" x="14" y="11" stroke="#666970" stroke-width="1.4"/>
+    {Array.from({length: 15}, (_,i) => <use href="#case" x={14-i} y={(14-i)*.8} fill={i===6 ? '#07080a' : 'url(#edge)'}/>)}
+    <use href="#case" fill="url(#shell)" stroke="url(#rim)" stroke-width="2"/>
+    <path d="M1 20h290" stroke="#111316"/>
+    <path d="M2 21h288" stroke="#777c80" opacity=".6"/>
+    <path d="M21 1v18M270 1v18" stroke="#131518" stroke-width="2"/>
+    <rect x="14" y="32" width="264" height="193" rx="13" fill="#121318" stroke="url(#rim)" stroke-width="2"/>
+    <rect x="28" y="44" width="236" height="164" rx="4" fill="#030401" stroke="#34373b"/>
+    <g transform="translate(31 47) scale(1.796875)">
+      <svg width="128" height="88"><PixelLandscape/></svg>
+    </g>
+    <path fill="url(#scanlines)" d="M31 47h230v158H31z"/>
+    <path d="M31 47h230v4H35v154h-4z" fill="#0c1200" opacity=".35"/>
+    <circle cx="25" cy="216" r="2.5" fill="#688aff"/>
+    <path stroke="#636569" d="M33 216h46m135 0h46"/>
+    <text x="146" y="219" text-anchor="middle" fill="#bfc1c4" font-size="8" letter-spacing="2.4">AZ / POCKET</text>
+    <g transform="translate(66 284)">
+      <circle r="48" fill="#24262a" stroke="#474a4e"/>
+      <use href="#pad" x="2" y="5" fill="#08090a" stroke="#0a0b0d" stroke-width="3"/>
+      <use href="#pad" fill="url(#key)" stroke="url(#rim)" stroke-width="1.5"/>
+      <circle r="8.5" fill="#121417" stroke="#303236"/>
+      {[0,90,180,270].map(r=><path transform={`rotate(${r})`} d="M-6-24l6-6 6 6Z" fill="#54565b"/>)}
+    </g>
+    <g transform="translate(217 275) rotate(-28)">
+      <rect x="-55" y="-25" width="110" height="55" rx="27" fill="#15171b" stroke="#4d5055" stroke-width="1.4"/>
+      <use href="#keycap" x="-27"/>
+      <use class="a" href="#keycap" x="27"/>
+      <g fill="#bfc1c4" font-size="10" text-anchor="middle"><text x="-27" y="41">B</text><text x="27" y="41">A</text></g>
+    </g>
+    <g transform="translate(89 338) rotate(-17)">
+      <use href="#slot"/><use href="#slot" x="43" y="13"/>
+      <g fill="#a9acb1" font-size="6.5" letter-spacing="1">
+        <text y="19">SELECT</text><text x="46" y="32">START</text>
+      </g>
+    </g>
+    <g transform="translate(207 341) rotate(-32)">
+      {Array.from({length: 6},(_,i)=><rect x={i*11} width="5" height="27" rx="2.5" fill="#0c0d0f" stroke="#45474a" stroke-width=".9"/>)}
+    </g>
+  </svg>
+</button>
+
+<script>
+  const consoleButton = document.querySelector<HTMLButtonElement>('.console');
+  const scenes = ['night', 'day', 'sunset'];
+  let scene = 0;
+  consoleButton?.addEventListener('click', () => {
+    scene = (scene + 1) % scenes.length;
+    consoleButton.dataset.scene = scenes[scene];
+  });
+</script>
+<style>
+  .device { position: absolute; inset: 0; pointer-events: none; color: var(--strong-line); }
+  .guides { width: 100%; height: 100%; }
+  .dots { opacity: .66; mask-image: radial-gradient(ellipse closest-side, black 65%, transparent 100%); }
+  .console {
+    --sky: #84cb32; --sun: #f4ffc0; --horizon: #dcff77;
+    --far: #9ad441; --mid: #608f2b; --dusk: #345527; --dark: #101e19;
+    width: 58%;
+    transform: rotate(12deg) skewX(-4deg);
+    filter: drop-shadow(9px 22px 13px rgb(0 0 0 / .32));
+    transition: transform .45s var(--ease-out);
+    font: 500 1rem var(--font-mono);
+  }
+  .console[data-scene="sunset"] {
+    --sky: #f37573; --sun: #ffffbb; --horizon: #ffcd78;
+    --far: #ff975e; --mid: #ca5650; --dusk: #773456; --dark: #271b35;
+  }
+  .console[data-scene="night"] {
+    --sky: #29378e; --sun: #e4fff9; --horizon: #87edff;
+    --far: #629eef; --mid: #414bb1; --dusk: #273178; --dark: #0d1337;
+  }
+  .console:focus-visible { outline-offset: 5px; border-radius: 24px; }
+  .console:active .a { transform: translate(1px,3px); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .console:hover { transform: translateY(-5px) rotate(9deg) skewX(-4deg); }
+  }
+</style>

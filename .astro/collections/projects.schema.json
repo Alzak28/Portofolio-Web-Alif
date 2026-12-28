@@ -1,0 +1,125 @@
+{
+  "$ref": "#/definitions/projects",
+  "definitions": {
+    "projects": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "challenge": {
+          "type": "string"
+        },
+        "decision": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "year": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "stack": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "order": {
+          "type": "number"
+        },
+        "cover": {
+          "type": "string"
+        },
+        "gallery": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "src": {
+                "type": "string"
+              },
+              "alt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "src",
+              "alt"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "screenshot": {
+          "type": "string"
+        },
+        "screenshotAlt": {
+          "type": "string"
+        },
+        "screenshotPlaceholder": {
+          "type": "string"
+        },
+        "screenshotAspect": {
+          "type": "string",
+          "enum": [
+            "16/9",
+            "16/10",
+            "9/16",
+            "4/3"
+          ],
+          "default": "16/9"
+        },
+        "links": {
+          "type": "object",
+          "properties": {
+            "live": {
+              "type": "string"
+            },
+            "repo": {
+              "type": "string"
+            },
+            "demo": {
+              "type": "string"
+            },
+            "googlePlay": {
+              "type": "string",
+              "format": "uri"
+            },
+            "itch": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "additionalProperties": false
+        },
+        "$schema": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "challenge",
+        "decision",
+        "outcome",
+        "year",
+        "role",
+        "stack",
+        "order"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

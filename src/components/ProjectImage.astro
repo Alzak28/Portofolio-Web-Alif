@@ -1,0 +1,39 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { project: CollectionEntry<'projects'>; thumbnail?: boolean }
+const { project, thumbnail = false } = Astro.props;
+const { cover, gallery, screenshotAlt, title } = project.data;
+const screenshot = thumbnail && cover ? undefined : project.data.screenshot;
+---
+{gallery ? (
+  <div class="gallery">
+    {gallery.map(({src, alt}) => thumbnail ? (
+      <img src={src} alt="" width="540" height="960" loading="lazy" />
+    ) : (
+      <a href={src} aria-label={`Open full-size screenshot. ${alt}`}>
+        <img src={src} alt={alt} width="540" height="960" />
+      </a>
+    ))}
+  </div>
+) : (
+<img
+  src={screenshot || cover || `/${project.id}.svg`}
+  alt={screenshot ? screenshotAlt || `${title} screenshot` : ''}
+  width="544" height="306"
+  loading={thumbnail ? 'lazy' : 'eager'}
+  class:list={['cover', { illustration: !screenshot }]}
+/>
+)}
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.54%;
+    aspect-ratio: 16/9;
+  }
+  .gallery img { width: 100%; height: auto; }
+  .gallery a { cursor: zoom-in; outline-offset: -3px; }
+  .cover { width: 100%; height: auto; aspect-ratio: 16/9; object-fit: contain; background: var(--surface); }
+  .illustration { object-fit: cover; }
+</style>
+

@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectImage from './ProjectImage.astro';
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+const { title, year, role, links } = project.data;
+---
+<article data-type={links?.itch || links?.googlePlay ? 'Games' : 'Web'}>
+  <a class="row grid" href={`/work/${project.id}`}>
+    <h3>{title}</h3>
+    <span class="role">{role.split(' (')[0].replace('Programmer', 'programmer')}</span>
+    <span class="year mono">{year}</span>
+    <div class="preview"><ProjectImage project={project} thumbnail /></div>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20 20 4M4 4h16v16"/></svg>
+  </a>
+</article>
+<style>
+  article { border-top: 1px solid var(--text); }
+  .row { align-items: center; position: relative; padding-block: 32px; }
+  .row:is(:hover,:focus-visible) { color: var(--ink); background: var(--signal); }
+  h3 { grid-column: span 5; font: 800 var(--text-h3)/1 var(--font-display); font-stretch: 85%; letter-spacing: -.012em; padding-left: 16px; }
+  .role { grid-column: span 2; font-size: var(--text-sm); }
+  .year { grid-column: span 2; white-space: nowrap; }
+  svg { grid-column: -2/-1; justify-self: end; margin-right: 16px; }
+  .preview { grid-column: 9 / 12; overflow: hidden; background: var(--surface); }
+  @media (hover: hover) and (pointer: fine) and (min-width: 60rem) {
+    .preview {
+      position: absolute;
+      width: min(100%, 176px);
+      right: 0;
+      grid-column: 10/12;
+      pointer-events: none;
+      clip-path: inset(0 100% 0 0);
+      z-index: 1;
+      transition: clip-path 240ms var(--ease-out);
+    }
+    .row:is(:hover,:focus-visible) .preview { clip-path: inset(0); }
+    .preview > :global(*) { transition: transform 240ms var(--ease-out); }
+    .row:is(:hover,:focus-visible) .preview > :global(*) { transform: scale(1.04); }
+  }
+  @media (hover: none), (pointer: coarse), (max-width: 59.99rem) {
+    .row { padding-block: 16px; }
+    h3 { grid-column: span 4; }
+    .role { grid-column: span 2; }
+  }
+  @media (max-width: 48rem) {
+    .row { padding-block: 24px; row-gap: 8px; }
+    .preview { grid-column: 1/-1; grid-row: 1; margin-bottom: 8px; }
+    h3 { grid-column: 1/-2; grid-row: 2; padding-left: 0; }
+    .role { grid-column: 1/-2; }
+    .year { grid-column: -2/-1; justify-self: end; white-space: nowrap; }
+    svg { grid-row: 2; margin-right: 0; }
+    .row:hover:not(:focus-visible) { background: transparent; color: var(--accent); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .row:is(:hover,:focus-visible) .preview > :global(*) { transform: none; }
+  }
+</style>
+

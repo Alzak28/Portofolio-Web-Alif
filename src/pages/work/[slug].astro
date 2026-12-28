@@ -1,0 +1,167 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectImage from '../../components/ProjectImage.astro';
+
+import { isTodo, site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort(
+    (a, b) => a.data.order - b.data.order
+  );
+
+  return projects.map((project, index) => {
+    const nextProject = projects[(index + 1) % projects.length];
+    return {
+      params: { slug: project.id },
+      props: { project, nextProject, index },
+    };
+  });
+}
+
+const { project, nextProject, index } = Astro.props;
+const { Content, headings } = await render(project);
+const {
+  title,
+  summary, challenge, decision, outcome,
+  year,
+  role,
+  note,
+  stack,
+  links,
+} = project.data;
+
+const tools = stack.filter(item => !isTodo(item));
+const linkEntries = links
+  ? ([
+      ['Live site', links.live],
+      ['Play on itch.io', links.itch],
+      ['Google Play', links.googlePlay],
+      ['Live Demo', links.demo],
+      ['Source', links.repo],
+    ] as const).filter(([, value]) => Boolean(value) && !isTodo(value))
+  : [];
+---
+
+<BaseLayout title={`${title} — ${site.name}`} description={summary}>
+
+  <article class="page-shell">
+    <div class="route">
+      <a href="/#work" class="link-draw">← Back to work</a>
+      <span class="eyebrow">Project {String(index + 1).padStart(2, '0')}</span>
+    </div>
+    <div class="overview">
+      <header>
+        <h1 class="display">{title}</h1>
+        <p>{summary}</p>
+        <dl>
+          {!isTodo(year) && <div><dt>Year</dt><dd>{year}</dd></div>}
+          {!isTodo(role) && <div><dt>Role</dt><dd class="role">{role}</dd></div>}
+          {tools.length > 0 && <div><dt>Stack</dt><dd>{tools.join(', ')}</dd></div>}
+        </dl>
+        {linkEntries.length > 0 && <div class="links">
+          {linkEntries.map(([label,url],i) => <a class={i === 0 ? 'action' : 'link-draw'} href={url} target="_blank" rel="noopener noreferrer">{label} <span class="arrow" aria-hidden="true">↗</span></a>)}
+        </div>}
+        {note && !isTodo(note) && <aside>{note}</aside>}
+      </header>
+      <div class="visual"><ProjectImage project={project}/></div>
+    </div>
+    <dl class="brief grid">
+      <div><dt class="eyebrow">Problem</dt><dd>{challenge}</dd></div>
+      <div><dt class="eyebrow">Decision</dt><dd>{decision}</dd></div>
+      <div><dt class="eyebrow">Result</dt><dd>{outcome}</dd></div>
+    </dl>
+    <div class="story">
+      <nav class="contents" aria-label="Case study sections">
+        <details open>
+          <summary class="eyebrow">Case study</summary>
+          <ol>
+            {headings.filter(h => h.depth === 2).map((h, i) =>
+              <li><a href={`#${h.slug}`}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{h.text}</a></li>
+            )}
+          </ol>
+        </details>
+      </nav>
+      <section class="prose" aria-label="Case study"><Content /></section>
+    </div>
+    {nextProject && nextProject.id !== project.id && (
+      <nav class="next" aria-label="Next project">
+        <div>
+          <p class="eyebrow">Next project</p>
+          <h2 class="section-heading"><a href={`/work/${nextProject.id}`} class="link-draw">{nextProject.data.title} →</a></h2>
+          <p>{nextProject.data.summary}</p>
+        </div>
+        <div class="visual"><ProjectImage project={nextProject} thumbnail /></div>
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.contents details');
+  if (menu && matchMedia('(max-width: 52rem)').matches) menu.open = false;
+</script>
+<style>
+  article { padding-block: 0 calc(var(--section) * .65); }
+  .route, .links { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .route { justify-content: space-between; padding-top: 24px; font-size: var(--text-sm); }
+  .route a:hover { color: var(--accent); }
+  .overview, .story, .next { display: grid; gap: calc(1.5 * var(--gap)); }
+  .overview { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; padding-block: calc(var(--section) * .65) var(--section); }
+  h1 { font-size: clamp(3rem, 5.2vw, 5.5rem); font-stretch: 78%; line-height: .95; text-wrap: balance; }
+  .brief { border-top: 1px solid var(--text); padding-block: 40px; }
+  .brief div { grid-column: span 4; }
+  .brief dt { color: var(--text); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .brief dt::before { content: ''; width: 10px; height: 10px; background: var(--signal); }
+  .brief dd { max-width: 46ch; }
+  header p { font-size: clamp(1rem, 1.4vw, 1.23rem); line-height: 1.5; }
+  header p, .next div > p:last-child { color: var(--muted); margin-top: 16px; }
+  header dl { margin: 24px 0 0; font-size: var(--text-sm); }
+  header dd:not(.role) { font: var(--text-xs)/1.6 var(--font-mono); }
+  dl:empty { display: none; }
+  header dl div { display: flex; align-items: baseline; gap: 16px; padding-block: 10px; border-top: 1px solid var(--text); }
+  dt { min-width: 58px; color: var(--muted); }
+  dd { margin: 0; }
+  .links { margin-top: 24px; }
+  aside { margin-top: 20px; font-size: var(--text-sm); color: var(--muted); }
+  .story, .next { border-top: 1px solid var(--text); padding-top: calc(var(--section) * .65); }
+  .story { grid-template-columns: minmax(0, 25%) minmax(0, 65ch); column-gap: 8%; }
+  .contents { position: sticky; top: var(--gap); align-self: start; padding-top: 8px; }
+  summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding-block: 8px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 1.125rem; }
+  details[open] summary::after { content: '−'; }
+  .contents ol { margin-top: 10px; }
+  .contents a { display: flex; gap: 16px; align-items: baseline; padding-block: 14px; border-top: 1px solid var(--text); font-size: var(--text-sm); line-height: 1.4; font-weight: 500; }
+  .contents .mono { color: var(--accent); }
+  .prose { line-height: 1.75; }
+  .prose :global(h2) { scroll-margin-top: var(--gap); text-wrap: balance; font-size: clamp(1.65rem, 2.4vw, 2.125rem); margin-bottom: 18px; }
+  .prose :global(* + :is(h2,h3)) { margin-top: 2em; }
+  .prose :global(ul), .prose :global(ol) { list-style: revert; padding-left: 24px; }
+  .prose :global(a:has(> img)) { display: block; margin-block: 24px; cursor: zoom-in; }
+  .prose :global(img) { width: 100%; height: auto; border: 1px solid var(--text); }
+  .prose :global(table) { width: 100%; margin-block: 24px; border-collapse: collapse; font-size: var(--text-sm); }
+  .prose :global(th), .prose :global(td) { padding: 12px 6px; border-bottom: 1px solid var(--text); }
+  .prose :global(th) { color: var(--muted); font-weight: 500; }
+  .prose :global(td:not(:first-child)) { font: var(--text-xs)/1.5 var(--font-mono); white-space: nowrap; }
+  .prose :global(td strong) { color: var(--accent); }
+  .prose :global(pre) { overflow: auto; padding: 16px; }
+  .prose :global(code) { color: var(--accent); background: var(--surface); padding: 2px 4px; font: .875em var(--font-mono); overflow-wrap: anywhere; }
+  .next { position: relative; align-items: center; grid-template-columns: 1fr 24%; margin-top: var(--section); }
+  .next h2 { font-size: clamp(2rem,4.5vw,4rem); margin-top: 16px; }
+  .next a::after { content: ''; position: absolute; inset: 0; }
+  @media (min-width: 52.01rem) and (max-height: 36rem) {
+    .contents { position: static; }
+  }
+  @media (max-width: 52rem) {
+    .brief { display: grid; grid-template-columns: 1fr; }
+    .brief div { grid-column: 1; }
+    .overview, .story { grid-template-columns: 100%; gap: 24px; }
+    .overview { padding-block: 32px 40px; gap: 40px; }
+    .story { padding-top: 32px; }
+    h1 { font-size: clamp(2rem, 10vw, 4.6rem); }
+    .contents { position: static; padding: 0; border-bottom: 1px solid var(--text); }
+    .next { grid-template-columns: 1fr; }
+    .next .visual { display: none; }
+  }
+</style>
+

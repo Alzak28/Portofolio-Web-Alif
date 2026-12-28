@@ -1,0 +1,98 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { game: CollectionEntry<'projects'> }
+const {game} = Astro.props;
+const {title, cover, year, role, stack, links, outcome} = game.data;
+---
+<section class="featured grid" aria-labelledby="featured-title">
+  <div class="screen">
+    <video poster={cover} width="960" height="540" preload="none" muted playsinline controls
+      aria-label="Silent gameplay in Six Left. The player dodges fire on the railway tracks.">
+      <source src="/six-left-gameplay.webm" type="video/webm"/>
+    </video>
+    <button type="button" hidden aria-label="Watch gameplay for Six Left">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 0v16l13-8z"/></svg>
+      <span>Watch gameplay</span>
+    </button>
+  </div>
+  <div class="info">
+    <p class="eyebrow">Featured project</p>
+    <h2 id="featured-title" class="section-heading">{title}</h2>
+    <dl>
+      <div><dt>Role</dt><dd>{role}</dd></div>
+      <div><dt>Year</dt><dd class="mono">{year}</dd></div>
+      <div><dt>Stack</dt><dd class="mono">{stack.join(', ')}</dd></div>
+    </dl>
+    <p class="result">{outcome}</p>
+    <div class="actions">
+      <a href={`/work/${game.id}`} class="action" aria-label={`Read the ${title} case study`}>Read case study <span class="arrow" aria-hidden="true">→</span></a>
+      <a href={links?.itch} target="_blank" rel="noopener noreferrer" class="secondary">itch.io ↗</a>
+    </div>
+  </div>
+</section>
+<script>
+  const video = document.querySelector<HTMLVideoElement>('.screen video')!;
+  const toggle = document.querySelector<HTMLButtonElement>('.screen button')!;
+  video.controls = false;
+  toggle.hidden = false;
+  const setLabel = (action: string) => {
+    toggle.querySelector('span')!.textContent = action;
+    toggle.setAttribute('aria-label', action + ' for Six Left');
+  };
+  toggle.addEventListener('click', async () => {
+    if (!video.paused) return video.pause();
+    try { await video.play(); }
+    catch { video.controls = true; toggle.hidden = true; }
+  });
+  video.addEventListener('playing', () => setLabel('Pause'));
+  video.addEventListener('pause', () => setLabel(video.ended ? 'Replay' : 'Resume'));
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) video.preload = 'metadata';
+    else video.pause();
+  });
+  observer.observe(video);
+</script>
+<style>
+  .featured { border-block: 1px solid var(--text); background: var(--surface); }
+  .screen { grid-column: span 8; position: relative; align-self: center; background: var(--ink); }
+  video { width: 100%; height: auto; aspect-ratio: 16/9; }
+  button:not([hidden]) {
+    position: absolute; inset: auto auto 16px 16px; padding-inline: 16px; min-height: 48px;
+    display: flex; align-items: center; gap: 12px; background: var(--paper); color: var(--ink); font-weight: 600; font-size: var(--text-sm);
+  }
+  button:hover { background: var(--signal); }
+  video:playing + button svg { display: none; }
+  @media (hover: hover) {
+    .screen:not(:hover) video:playing + button:not(:focus-visible) { opacity: 0; }
+  }
+  .info { grid-column: span 4; padding: 24px 24px 24px 0; align-self: center; }
+  .eyebrow { display: flex; align-items: center; gap: 8px; }
+  .eyebrow::before { content: ''; width: 12px; height: 12px; background: var(--signal); }
+  h2 { font-size: clamp(2.5rem, 4.45vw, 4.5rem); margin-block: 16px 24px; }
+  dl { font-size: var(--text-sm); }
+  dl div { border-top: 1px solid var(--text); display: grid; grid-template-columns: 24% 1fr; align-items: baseline; padding-block: 8px; }
+  dt { color: var(--muted); }
+  .result { margin-block: 16px 24px; font-size: var(--text-sm); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 72rem) {
+    .featured { grid-template-columns: 1.55fr 1fr; }
+    .screen, .info { grid-column: auto; }
+    .info { padding: 16px 16px 16px 0; }
+    .actions a { gap: 8px; padding-inline: 12px; }
+    .screen { height: 100%; display: grid; align-items: center; }
+    .result, h2 { margin-block: 12px; }
+  }
+  @media (max-width: 56rem) {
+    .featured { display: block; }
+    .info { padding: 16px; }
+    dl div { padding-block: 6px; }
+    .screen { height: auto; }
+    button:not([hidden]) { inset: auto auto 8px 8px; min-height: 40px; }
+  }
+  @media (max-width: 30rem) and (max-height: 45rem) {
+    .info { padding: 12px; }
+    dl div { padding-block: 4px; }
+    .result, h2 { margin-block: 8px; }
+    .result { font-size: .875rem; line-height: 1.4; }
+  }
+</style>

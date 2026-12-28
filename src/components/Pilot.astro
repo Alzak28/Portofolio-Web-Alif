@@ -1,0 +1,38 @@
+<div class="pilot" aria-hidden="true">
+  <svg viewBox="0 0 760 600" fill="none">
+    <defs>
+      <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.18" fill="currentColor"/>
+      </pattern>
+      <path id="cross" d="M-8 0H8 M0 -8V8" stroke="currentColor" stroke-width="1.8"/>
+    </defs>
+    <circle cx="414" cy="342" r="246" fill="var(--blue)"/>
+    <path d="M766 72 538 437H406L634 72Z" fill="url(#dots)"/>
+    <path d="m760 190-256 410h-56l256-410zm24 0L528 600h-12l256-410z" fill="var(--blue)"/>
+    <path d="M222 273 42 560h105l180-287z" fill="url(#dots)"/>
+    <g class="marks">
+      <use href="#cross" x="78" y="112"/>
+      <use href="#cross" x="682" y="49"/>
+      <use href="#cross" x="23" y="487"/>
+      <path d="M22 451H84m-31-4h31" stroke="currentColor"/>
+    </g>
+  </svg>
+  <img
+    src="/pilot-28.webp"
+    srcset="/pilot-28-small.webp 720w, /pilot-28.webp 1312w"
+    sizes="(max-width: 44rem) min(81vw, 380px), min(44vw, 654px)"
+    width="1312" height="1199" alt="" fetchpriority="high"
+  />
+</div>
+<style>
+  .pilot { position: relative; width: 100%; aspect-ratio: 760/600; pointer-events: none; }
+  svg, img { position: absolute; bottom: 0; width: 100%; height: auto; }
+  svg { color: var(--accent); }
+  .marks { color: var(--text); }
+  @media (prefers-reduced-motion: no-preference) {
+    svg { animation: align-print .52s var(--ease-out); }
+    @keyframes align-print { from { transform: translateX(6%); } }
+  }
+  img { width: 81%; left: 12%; bottom: -3px; }
+  :global(html:not(.light)) img { filter: drop-shadow(0 -1px 0 #bcc4ff) drop-shadow(-2px 0 0 #bcc4ff); }
+</style>

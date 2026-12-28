@@ -1,0 +1,35 @@
+---
+interface Props {
+  items: string[];
+}
+
+const { items } = Astro.props;
+const filtered = items.filter((item) => item.trim().length > 0);
+---
+
+{filtered.length > 0 && (
+  <aside class="notebook-margin" aria-label="Margin note">
+    <ul class="margin-list">
+      {filtered.map((item) => (
+        <li class={item.startsWith('[TODO:') ? 'todo-tag' : ''}>{item}</li>
+      ))}
+    </ul>
+  </aside>
+)}
+
+<style>
+  .margin-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 960px) {
+    .margin-list {
+      margin-bottom: 0;
+      padding-left: 1rem;
+      border-left: 1px solid var(--line);
+    }
+  }
+</style>

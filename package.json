@@ -13,6 +13,7 @@
     "@fontsource-variable/anybody": "^6.0.1",
     "@fontsource/anton": "^6.0.1",
     "@fontsource/ibm-plex-sans": "^6.0.1",
+    "@vercel/analytics": "^2.0.1",
     "astro": "^5.5.0"
   },
   "devDependencies": {

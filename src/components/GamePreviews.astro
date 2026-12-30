@@ -36,6 +36,8 @@ const previews = [...games].sort((a, b) => Number(b.id === 'six-left') - Number(
   const status = nav.querySelector('.status')!;
   const rotation = nav.querySelector<HTMLButtonElement>('.rotation')!;
   const videos = Array.from(slides, slide => slide.querySelector('video')!);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let finishTransition: (() => void) | undefined;
   let index = 0;
   let timer: number | undefined;
   let visible = false;
@@ -49,14 +51,72 @@ const previews = [...games].sort((a, b) => Number(b.id === 'six-left') - Number(
     }, 5000);
   }
 
+  function transition(from: HTMLElement, to: HTMLElement, direction: number) {
+    finishTransition?.();
+    if (reduceMotion.matches || !previews.animate) {
+      from.hidden = true;
+      to.hidden = false;
+      return;
+    }
+
+    const height = previews.offsetHeight;
+    const ease = 'cubic-bezier(.22, .68, .28, 1)';
+    const duration = 440;
+    const oldScreen = from.querySelector<HTMLElement>('.screen')!;
+    const oldHeight = oldScreen.offsetHeight;
+    // Keep the old image and text in place while the next game determines the grid size.
+    const layers = Array.from(from.querySelectorAll<HTMLElement>('.screen, .info'), el => ({
+      el, left: el.offsetLeft + 'px', top: el.offsetTop + 'px',
+      width: el.offsetWidth + 'px', height: el.offsetHeight + 'px',
+    }));
+    from.inert = true;
+    to.hidden = false;
+    const nextHeight = previews.offsetHeight;
+    const screen = to.querySelector<HTMLElement>('.screen')!;
+    // On phones, a portrait video can occupy the previous game's entire text area.
+    const heightChange = screen.offsetHeight - oldHeight;
+    const animations = layers.map(({ el, ...bounds }) => {
+      const image = el === oldScreen;
+      return el.animate([
+        { ...bounds, opacity: 1, transform: 'translateX(0)' },
+        { ...bounds, opacity: 0, transform: `translateX(${image ? 0 : -8 * direction}px)` },
+      ], { duration: image && heightChange >= 0 ? duration : 150, easing: 'ease-in-out', fill: 'both' });
+    });
+    animations.push(oldScreen.querySelector('button')!.animate({ opacity: [1, 0] },
+      { duration: 100, fill: 'forwards' }));
+    if (heightChange !== 0) {
+      const delay = heightChange > 0 ? 120 : 0;
+      animations.push(screen.animate({ opacity: [0, 1] },
+        { duration: duration - delay, delay, easing: ease, fill: 'backwards' }));
+    }
+    const enter = to.querySelector('.info')!.animate([
+      { opacity: 0, transform: `translateX(${direction * 14}px)` },
+      { opacity: 1, transform: 'translateX(0)' },
+    ], { duration: duration - 140, delay: 140, easing: ease, fill: 'backwards' });
+    animations.push(enter);
+
+    if (height !== nextHeight) {
+      animations.push(previews.animate(
+        { height: [height + 'px', nextHeight + 'px'] },
+        { duration, easing: ease },
+      ));
+    }
+    finishTransition = () => {
+      from.hidden = true;
+      from.inert = false;
+      animations.forEach(animation => animation.cancel());
+      finishTransition = undefined;
+    };
+    enter.onfinish = finishTransition;
+  }
+
   function show(target: number, announce = true) {
     const next = (target + slides.length) % slides.length;
     if (next === index) return schedule();
     videos[index].pause();
-    slides[index].hidden = true;
+    transition(slides[index], slides[next], Math.sign(target - index));
     markers[index].setAttribute('aria-current', 'false');
     index = next;
-    slides[index].hidden = false;
     markers[index].setAttribute('aria-current', 'true');
     current.textContent = String(index + 1).padStart(2, '0');
     status.textContent = announce ? `${markers[index].title}, ${index + 1} of ${slides.length}` : '';
@@ -110,11 +170,14 @@ const previews = [...games].sort((a, b) => Number(b.id === 'six-left') - Number(
 </script>
 <style>
   .previews {
+    position: relative;
+    isolation: isolate;
     grid-template-rows: auto 1fr;
     row-gap: 16px;
     border-block: 1px solid var(--text);
     background: var(--surface);
   }
+  .previews:has([inert]) { overflow: clip; }
   .navigation:not([hidden]) {
     grid-column: 9 / -1;
     display: flex;
@@ -128,6 +191,9 @@ const previews = [...games].sort((a, b) => Number(b.id === 'six-left') - Number(
   .markers { display: flex; flex: 1; margin-inline: 8px; }
   .markers button { flex: 1; height: 44px; padding-inline: 2px; }
   .markers button::before { content: ''; display: block; height: 4px; background: var(--muted); opacity: .32; }
+  @media (prefers-reduced-motion: no-preference) {
+    .markers button::before { transition: opacity 240ms, background-color 240ms; }
+  }
   .markers button:hover::before { opacity: 1; }
   .markers button[aria-current=true]::before { background: var(--signal); opacity: 1; }
   .step { width: 44px; height: 44px; border: 1px solid currentColor; font-size: 1.375rem; line-height: 1; }

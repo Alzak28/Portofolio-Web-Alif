@@ -8,6 +8,11 @@ const previews = [...games].sort((a, b) => Number(b.id === 'six-left') - Number(
 ---
 <section class="previews grid" aria-label="Game previews" aria-roledescription="carousel">
   <div class="navigation" hidden>
+    <button type="button" class="rotation" aria-label="Pause automatic previews" title="Pause automatic previews">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+        <path d="M2 1h4v12H2zm6 0h4v12H8z"/>
+      </svg>
+    </button>
     <span class="counter mono" aria-hidden="true">
       <span class="current">01</span> / {String(previews.length).padStart(2, '0')}
     </span>
@@ -29,21 +34,54 @@ const previews = [...games].sort((a, b) => Number(b.id === 'six-left') - Number(
   const markers = nav.querySelectorAll('button[aria-current]');
   const current = nav.querySelector('.current')!;
   const status = nav.querySelector('.status')!;
+  const rotation = nav.querySelector<HTMLButtonElement>('.rotation')!;
+  const videos = Array.from(slides, slide => slide.querySelector('video')!);
   let index = 0;
+  let timer: number | undefined;
+  let visible = false;
+  let automatic = true;
 
-  function show(target: number) {
+  function schedule() {
+    window.clearTimeout(timer);
+    if (!automatic || !visible || document.hidden || slides.length < 2 || !videos[index].paused) return;
+    timer = window.setTimeout(() => {
+      if (videos[index].paused) show(index + 1, false);
+    }, 5000);
+  }
+
+  function show(target: number, announce = true) {
     const next = (target + slides.length) % slides.length;
-    if (next === index) return;
-    slides[index].querySelector('video')!.pause();
+    if (next === index) return schedule();
+    videos[index].pause();
     slides[index].hidden = true;
     markers[index].setAttribute('aria-current', 'false');
     index = next;
     slides[index].hidden = false;
     markers[index].setAttribute('aria-current', 'true');
     current.textContent = String(index + 1).padStart(2, '0');
-    status.textContent = `${markers[index].title}, ${index + 1} of ${slides.length}`;
+    status.textContent = announce ? `${markers[index].title}, ${index + 1} of ${slides.length}` : '';
+    schedule();
   }
 
+  videos.forEach((video, i) => {
+    const onPlaybackChange = () => { if (i === index) schedule(); };
+    video.addEventListener('play', onPlaybackChange);
+    video.addEventListener('pause', onPlaybackChange);
+    video.addEventListener('ended', onPlaybackChange);
+  });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  }).observe(previews);
+  document.addEventListener('visibilitychange', schedule);
+
+  rotation.addEventListener('click', () => {
+    automatic = !automatic;
+    rotation.title = automatic ? 'Pause automatic previews' : 'Resume automatic previews';
+    rotation.setAttribute('aria-label', rotation.title);
+    rotation.querySelector('path')!.setAttribute('d', automatic ? 'M2 1h4v12H2zm6 0h4v12H8z' : 'M2 1v12l11-6z');
+    schedule();
+  });
   nav.hidden = slides.length < 2;
   markers.forEach((button, i) => button.addEventListener('click', () => show(i)));
   nav.querySelector('.previous')!.addEventListener('click', () => show(index - 1));
@@ -84,6 +122,7 @@ const previews = [...games].sort((a, b) => Number(b.id === 'six-left') - Number(
     gap: 8px;
     padding: 20px 24px 0 0;
   }
+  .rotation { display: grid; place-items: center; width: 32px; height: 44px; }
   .counter { color: var(--muted); white-space: nowrap; }
   .current { color: var(--text); font-weight: 600; }
   .markers { display: flex; flex: 1; margin-inline: 8px; }

@@ -12,6 +12,9 @@ stack:
   - ScriptableObjects
   - WebGL
 order: 1
+gameplay:
+  src: /rangers-of-terra-gameplay.mp4
+  alt: Two Rangers switch from defense to attack, fight through the aliens and destroy their base.
 links:
   itch: https://aliffathur.itch.io/rangers-of-terra
 screenshot: /rangers-of-terra-gameplay.jpg

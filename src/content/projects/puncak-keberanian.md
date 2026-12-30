@@ -9,6 +9,10 @@ role: Game Programmer (Gameplay Mechanics)
 note: I worked on this game as part of a team during my internship. PT. Kreatif Maju Bersama published it on Google Play.
 stack: [Unity 6, "C#", Android]
 order: 4
+cover: /puncak-keberanian-cover.jpg
+gameplay:
+  src: /puncak-keberanian-gameplay.mp4
+  alt: The climber switches sides to dodge branches and other climbers, reaching a combo of 24.
 links:
   googlePlay: https://play.google.com/store/apps/details?id=puncakkeberanian.kreatifmaju.com
 gallery:

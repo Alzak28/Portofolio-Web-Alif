@@ -1,0 +1,120 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { game: CollectionEntry<'projects'> }
+const { game } = Astro.props;
+const { title, cover, gallery, screenshot, year, role, stack, links, outcome, gameplay } = game.data;
+if (!gameplay) return null;
+const store = links?.itch || links?.googlePlay;
+const poster = cover || screenshot || gallery?.[1].src;
+---
+<article class="game grid" data-type="Games" aria-labelledby={game.id}>
+  <div class:list={['screen', { portrait: gallery }]}>
+    {gallery && <img src={gallery[0].src} alt="" loading="lazy" width="540" height="960" />}
+    <div class="player">
+      <video src={gameplay.src} poster={poster} preload="none" muted playsinline controls
+        aria-label={`Silent gameplay in ${title}. ${gameplay.alt}`}></video>
+      <button type="button" hidden aria-label={`Watch gameplay for ${title}`}>
+        <span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 0v16l13-8z"/></svg>
+          Watch gameplay
+        </span>
+      </button>
+    </div>
+    {gallery && <img src={gallery[2].src} alt="" loading="lazy" width="540" height="960" />}
+  </div>
+  <div class="info">
+    <h3 id={game.id} class="section-heading">{title}</h3>
+    <dl>
+      <div><dt>Role</dt><dd>{role}</dd></div>
+      <div><dt>Year</dt><dd class="mono">{year}</dd></div>
+      <div><dt>Stack</dt><dd class="mono">{stack.join(', ')}</dd></div>
+    </dl>
+    <p class="result">{outcome}</p>
+    <div class="actions">
+      <a href={`/work/${game.id}`} class="action" aria-label={`Read the ${title} case study`}>Read case study <span class="arrow" aria-hidden="true">→</span></a>
+      {store && <a href={store} target="_blank" rel="noopener noreferrer" class="secondary">{links?.itch ? 'itch.io' : 'Google Play'} ↗</a>}
+    </div>
+  </div>
+</article>
+<script>
+  const players = document.querySelectorAll<HTMLVideoElement>('.player video');
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) (entry.target as HTMLVideoElement).pause();
+    }
+  });
+
+  players.forEach(video => {
+    const watch = video.parentElement!.querySelector('button')!;
+    video.controls = false;
+    watch.hidden = false;
+    watch.addEventListener('click', () => {
+      watch.hidden = true;
+      video.controls = true;
+      video.focus({ preventScroll: true });
+      video.play().catch(() => {
+        video.controls = false;
+        watch.hidden = false;
+        watch.focus({ preventScroll: true });
+      });
+    });
+    video.addEventListener('play', () => {
+      players.forEach(other => { if (other !== video) other.pause(); });
+    });
+    observer.observe(video);
+  });
+</script>
+<style>
+  .game { border-top: 1px solid var(--text); background: var(--surface); }
+  .game[hidden] { display: none; }
+  .screen { grid-column: span 8; align-self: center; background: var(--ink); }
+  .player { position: relative; }
+  video { width: 100%; aspect-ratio: 16/9; }
+  .portrait { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.54%; }
+  .portrait video { aspect-ratio: 9/16; }
+  .portrait img { width: 100%; height: auto; opacity: .65; }
+  button:not([hidden]) {
+    position: absolute; inset: 0; display: flex; align-items: end; padding: 16px;
+  }
+  button span {
+    padding-inline: 16px; min-height: 48px;
+    display: flex; align-items: center; gap: 12px; background: var(--paper); color: var(--ink);
+    font-weight: 600; font-size: var(--text-sm); white-space: nowrap;
+  }
+  .portrait button { justify-content: center; padding-inline: 0; }
+  button:hover span { background: var(--signal); }
+  .info { grid-column: span 4; padding: 24px 24px 24px 0; align-self: center; }
+  h3 { font-size: clamp(2.5rem, 4vw, 4rem); margin-bottom: 24px; overflow-wrap: anywhere; }
+  dl { font-size: var(--text-sm); }
+  dl div { border-top: 1px solid var(--text); display: grid; grid-template-columns: 24% 1fr; align-items: baseline; padding-block: 8px; }
+  dt { color: var(--muted); }
+  .result { margin-block: 16px 24px; font-size: var(--text-sm); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 72rem) {
+    .game { grid-template-columns: 1.55fr 1fr; }
+    .screen, .info { grid-column: auto; }
+    .info { padding: 16px 16px 16px 0; }
+    .actions a { gap: 8px; padding-inline: 12px; }
+    button span { gap: 8px; padding-inline: 10px; }
+    .screen { height: 100%; display: grid; align-items: center; }
+    .result { margin-block: 12px; }
+    h3 { margin-bottom: 12px; }
+  }
+  @media (max-width: 56rem) {
+    .game { display: block; }
+    .info { padding: 16px; }
+    dl div { padding-block: 6px; }
+    .screen { height: auto; }
+    button:not([hidden]) { padding-block: 8px; }
+    button span { min-height: 40px; }
+  }
+  @media (max-width: 42rem) {
+    .portrait { grid-template-columns: min(100%, 36svh); justify-content: center; }
+    .portrait img { display: none; }
+  }
+  @media (max-width: 30rem) and (max-height: 45rem) {
+    .info { padding: 12px; }
+    dl div { padding-block: 4px; }
+    .result { margin-block: 8px; font-size: .875rem; line-height: 1.4; }
+  }
+</style>

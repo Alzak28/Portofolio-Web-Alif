@@ -9,6 +9,10 @@ role: Game Programmer (Gameplay Mechanics)
 note: I worked on this game as part of a team during my internship. PT. Kreatif Maju Bersama published it on Google Play.
 stack: [Unity 6, "C#", Android]
 order: 5
+cover: /hujan-mangga-cover.jpg
+gameplay:
+  src: /hujan-mangga-gameplay.mp4
+  alt: The player slides the sack between falling mangoes, catches a multiplier and collects coins.
 links:
   googlePlay: https://play.google.com/store/apps/details?id=hujanmangga.kreatifmaju.com
 gallery:

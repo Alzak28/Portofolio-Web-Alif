@@ -11,6 +11,9 @@ order: -1
 links:
   itch: https://aliffathur.itch.io/kamar307
 cover: /kamar-307.webp
+gameplay:
+  src: /kamar-307-gameplay.webm
+  alt: The player reads a note, answers a phone call and turns off the light after three knocks.
 screenshot: /kamar-307-window.webp
 screenshotAlt: A silhouette appears outside the rain-streaked window at 3 a.m. An Indonesian caption points to the north window and shows 16 seconds remaining.
 ---

@@ -11,6 +11,9 @@ order: 0
 links:
   itch: https://aliffathur.itch.io/six-left
 cover: /six-left.webp
+gameplay:
+  src: /six-left-gameplay.webm
+  alt: The gunslinger dodges fire on the railway tracks.
 screenshot: /six-left-rail.webp
 screenshotAlt: The gunslinger dodges overlapping attacks in a rail yard. Two icons beside the crosshair show Oil and Fire as the next rounds.
 ---

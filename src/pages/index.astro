@@ -1,13 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import FeaturedGame from '../components/FeaturedGame.astro';
+import GameEntry from '../components/GameEntry.astro';
 import ProjectEntry from '../components/ProjectEntry.astro';
 import CopyEmailButton from '../components/CopyEmailButton.astro';
 import { site, isTodo } from '../data/site';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const featured = projects.find(p => p.id === 'six-left')!;
 const nameBreak = site.name.lastIndexOf(' ');
 ---
 <BaseLayout>
@@ -19,7 +18,6 @@ const nameBreak = site.name.lastIndexOf(' ');
       </h1>
       <a class="all-projects" href="#work">All projects <span class="arrow" aria-hidden="true">↓</span></a>
     </section>
-    <FeaturedGame game={featured}/>
     <section id="work" aria-labelledby="work-title">
       <div class="toolbar">
         <h2 class="section-heading" id="work-title">Work <sup class="mono" aria-live="polite">({projects.length})</sup></h2>
@@ -27,7 +25,11 @@ const nameBreak = site.name.lastIndexOf(' ');
           {['All','Games','Web'].map(type=><button data-filter={type} aria-pressed={type==='All'}>{type}</button>)}
         </div>
       </div>
-      <div class="projects">{projects.map(project=><ProjectEntry project={project} />)}</div>
+      <div class="projects">
+        {projects.map(project => project.data.gameplay
+          ? <GameEntry game={project} />
+          : <ProjectEntry project={project} />)}
+      </div>
     </section>
     <section class="grid" id="about" aria-labelledby="about-title">
       <div class="about-title">
@@ -95,7 +97,7 @@ const nameBreak = site.name.lastIndexOf(' ');
   .all-projects .arrow { margin-left: 8px; }
   .toolbar, .filter:not([hidden]), .social { display: flex; align-items: center; gap: 24px; }
   .toolbar { justify-content: space-between; }
-  #work { padding-block: var(--section); }
+  #work { padding-block: 16px var(--section); }
   .toolbar { margin-bottom: 24px; }
   .toolbar h2 { display: flex; align-items: flex-start; gap: 8px; }
   sup { font-size: 1rem; letter-spacing: 0; }

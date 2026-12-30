@@ -9,6 +9,10 @@ role: Game Programmer (Gameplay Mechanics)
 note: I worked on this game as part of a team during my internship. PT. Kreatif Maju Bersama published it on Google Play.
 stack: [Unity 6, "C#", Android]
 order: 6
+cover: /mandor-kue-cover.jpg
+gameplay:
+  src: /mandor-kue-gameplay.mp4
+  alt: The gingerbread worker jumps onto four cake layers and picks up Double Points.
 links:
   googlePlay: https://play.google.com/store/apps/details?id=mandorkue.kreatifmaju.com
 gallery:

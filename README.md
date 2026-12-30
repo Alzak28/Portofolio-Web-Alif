@@ -21,6 +21,18 @@ npm run preview
 - **Profile, bio, skills, experience, and links:** `src/data/site.ts`
 - **Projects:** Add or edit Markdown files in `src/content/projects/`. Each file defines frontmatter (`title`, `summary`, `year`, `role`, `note`, `stack`, `order`, `screenshot`, `links`) and case-study sections.
 
+### Game previews
+
+Place a silent MP4 or WebM clip in `public/`. Add a `gameplay` entry to the project's Markdown frontmatter to show the player in the Work list.
+
+```yaml
+gameplay:
+  src: /six-left-gameplay.webm
+  alt: The gunslinger dodges fire on the railway tracks.
+```
+
+The player uses `cover` as its poster and falls back to the project screenshot or the middle gallery image. For portrait games, supply three vertical screenshots in `gallery`. The first and last images flank the video on larger screens.
+
 ## Deploy to Vercel
 
 1. Push this repository to GitHub.

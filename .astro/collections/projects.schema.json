@@ -40,6 +40,22 @@
         "cover": {
           "type": "string"
         },
+        "gameplay": {
+          "type": "object",
+          "properties": {
+            "src": {
+              "type": "string"
+            },
+            "alt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "src",
+            "alt"
+          ],
+          "additionalProperties": false
+        },
         "gallery": {
           "type": "array",
           "items": {

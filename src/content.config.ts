@@ -15,6 +15,7 @@ const projects = defineCollection({
     stack: z.array(z.string()),
     order: z.number(),
     cover: z.string().optional(),
+    gameplay: z.object({ src: z.string(), alt: z.string() }).optional(),
     gallery: z.array(z.object({ src: z.string(), alt: z.string() })).length(3).optional(),
     screenshot: z.string().optional(),
     screenshotAlt: z.string().optional(),

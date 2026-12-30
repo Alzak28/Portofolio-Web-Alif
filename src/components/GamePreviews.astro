@@ -1,0 +1,109 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import GameEntry from './GameEntry.astro';
+
+interface Props { games: CollectionEntry<'projects'>[] }
+const { games } = Astro.props;
+const previews = [...games].sort((a, b) => Number(b.id === 'six-left') - Number(a.id === 'six-left'));
+---
+<section class="previews grid" aria-label="Game previews" aria-roledescription="carousel">
+  <div class="navigation" hidden>
+    <span class="counter mono" aria-hidden="true">
+      <span class="current">01</span> / {String(previews.length).padStart(2, '0')}
+    </span>
+    <div class="markers">
+      {previews.map(({data}, i) => (
+        <button type="button" title={data.title} aria-label={`Preview ${data.title}`} aria-current={i === 0 ? 'true' : 'false'}></button>
+      ))}
+    </div>
+    <button type="button" class="step previous" aria-label="Previous game">←</button>
+    <button type="button" class="step next" aria-label="Next game">→</button>
+    <span class="status" aria-live="polite" aria-atomic="true"></span>
+  </div>
+  {previews.map((game, i) => <GameEntry game={game} active={i === 0} />)}
+</section>
+<script>
+  const previews = document.querySelector<HTMLElement>('.previews')!;
+  const slides = previews.querySelectorAll<HTMLElement>('.game');
+  const nav = previews.querySelector<HTMLElement>('.navigation')!;
+  const markers = nav.querySelectorAll('button[aria-current]');
+  const current = nav.querySelector('.current')!;
+  const status = nav.querySelector('.status')!;
+  let index = 0;
+
+  function show(target: number) {
+    const next = (target + slides.length) % slides.length;
+    if (next === index) return;
+    slides[index].querySelector('video')!.pause();
+    slides[index].hidden = true;
+    markers[index].setAttribute('aria-current', 'false');
+    index = next;
+    slides[index].hidden = false;
+    markers[index].setAttribute('aria-current', 'true');
+    current.textContent = String(index + 1).padStart(2, '0');
+    status.textContent = `${markers[index].title}, ${index + 1} of ${slides.length}`;
+  }
+
+  nav.hidden = slides.length < 2;
+  markers.forEach((button, i) => button.addEventListener('click', () => show(i)));
+  nav.querySelector('.previous')!.addEventListener('click', () => show(index - 1));
+  nav.querySelector('.next')!.addEventListener('click', () => show(index + 1));
+  nav.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    show(index + (event.key === 'ArrowLeft' ? -1 : 1));
+    if (event.target instanceof HTMLButtonElement && event.target.hasAttribute('aria-current')) {
+      markers[index].focus();
+    }
+  });
+
+  let start: Touch | null = null;
+  previews.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 && !(event.target instanceof HTMLVideoElement)
+      ? event.touches[0] : null;
+  }, { passive: true });
+  previews.addEventListener('touchend', event => {
+    if (!start) return;
+    const dx = event.changedTouches[0].clientX - start.clientX;
+    const dy = event.changedTouches[0].clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) show(index + (dx < 0 ? 1 : -1));
+  });
+</script>
+<style>
+  .previews {
+    grid-template-rows: auto 1fr;
+    row-gap: 16px;
+    border-block: 1px solid var(--text);
+    background: var(--surface);
+  }
+  .navigation:not([hidden]) {
+    grid-column: 9 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 20px 24px 0 0;
+  }
+  .counter { color: var(--muted); white-space: nowrap; }
+  .current { color: var(--text); font-weight: 600; }
+  .markers { display: flex; flex: 1; margin-inline: 8px; }
+  .markers button { flex: 1; height: 44px; padding-inline: 2px; }
+  .markers button::before { content: ''; display: block; height: 4px; background: var(--muted); opacity: .32; }
+  .markers button:hover::before { opacity: 1; }
+  .markers button[aria-current=true]::before { background: var(--signal); opacity: 1; }
+  .step { width: 44px; height: 44px; border: 1px solid currentColor; font-size: 1.375rem; line-height: 1; }
+  .step:hover { background: var(--signal); color: var(--ink); border-color: var(--signal); }
+  .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 72rem) {
+    .previews { grid-template-columns: 1.55fr 1fr; row-gap: 12px; }
+    .navigation:not([hidden]) { grid-column: 2; padding: 12px 16px 0 0; }
+  }
+  @media (max-width: 56rem) {
+    .previews { display: block; }
+    .navigation:not([hidden]) { padding: 8px 16px; }
+  }
+  @media (max-width: 23rem) {
+    .navigation:not([hidden]) { padding-inline: 8px; }
+    .markers { margin-inline: 0; }
+  }
+</style>

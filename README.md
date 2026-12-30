@@ -23,7 +23,7 @@ npm run preview
 
 ### Game previews
 
-Place a silent MP4 or WebM clip in `public/`. Add a `gameplay` entry to the project's Markdown frontmatter to show the player in the Work list.
+Place a silent MP4 or WebM clip in `public/`. Add a `gameplay` entry to the project's Markdown frontmatter to include it in the preview above Work. Six Left opens first. The Work list keeps its own project order and filters.
 
 ```yaml
 gameplay:
